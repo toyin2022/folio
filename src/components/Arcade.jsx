@@ -518,21 +518,42 @@ const Arcade = () => {
             </div>
           )}
 
-          {/* Game Over Screen Overlay */}
+          {/* Fun Mandatory Hire Modal on Game Over */}
           {!isPlaying && serverHp === 0 && (
-            <div className="absolute inset-0 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-10">
-              <div className="text-5xl mb-3">💥</div>
-              <h4 className="text-white font-extrabold text-2xl mb-1">Defense Line Breached!</h4>
-              <p className="text-accent-cyan font-extrabold text-xl mb-2">Final Score: {score}</p>
-              <p className="text-secondary text-xs mb-4">
-                Rank Achieved: <span className="text-amber-400 font-bold">{rankTitle}</span>
+            <div className="absolute inset-0 bg-black/90 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center z-30 animate-in fade-in zoom-in-95 duration-200">
+              <div className="text-5xl mb-2 animate-bounce">🚨</div>
+              <h4 className="text-white font-extrabold text-2xl mb-1">
+                System Breach Detected!
+              </h4>
+              <p className="text-amber-400 font-bold text-sm mb-3">
+                Final Score: <span className="text-white">{score}</span> | Rank: <span className="text-accent-cyan">{rankTitle}</span>
               </p>
-              <button
-                onClick={startGame}
-                className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-accent via-[#7a4fdc] to-accent-cyan text-white font-bold text-sm shadow-glow hover:scale-105 transition-all"
-              >
-                Relaunch Mission 🚀
-              </button>
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-5 max-w-sm">
+                <p className="text-secondary text-xs sm:text-sm leading-relaxed">
+                  Your servers were breached! To prevent future production crashes, you <span className="text-white font-bold underline decoration-accent">MUST</span> hire Toyin (Sheriffdeen) Oni right away! 💼🚀
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-3 w-full max-w-xs sm:max-w-sm">
+                <button
+                  onClick={() => setServerHp(100)}
+                  className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-accent to-[#7a4fdc] text-white font-bold text-xs sm:text-sm shadow-glow hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Yes! 💼</span>
+                </button>
+                <button
+                  onClick={() => {
+                    window.open(
+                      "https://wa.me/2347062466189?text=Hi%20Toyin,%20I%20played%20your%20portfolio%20arcade%20game%20and%20I'd%20love%20to%20discuss%20hiring%20you!",
+                      "_blank"
+                    );
+                    setServerHp(100);
+                  }}
+                  className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow-glow hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                  <span>Yes, they MUST! 💬</span>
+                </button>
+              </div>
             </div>
           )}
 

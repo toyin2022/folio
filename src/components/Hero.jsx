@@ -44,8 +44,8 @@ const Hero = () => {
             {/* Single Download CV Button */}
             <div className="pt-2">
               <a
-                href="/Toyin_Oni_Resume.pdf"
-                download="Toyin_Oni_Resume.pdf"
+                href="/Sheriffdeen_Oni_Resume.pdf"
+                download="Sheriffdeen_Oni_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-accent via-[#7a4fdc] to-accent-cyan text-white font-bold text-base rounded-2xl shadow-glow hover:shadow-glow-cyan hover:scale-105 transition-all duration-300 transform group"

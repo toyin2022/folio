@@ -76,8 +76,8 @@ const Navbar = () => {
           </ul>
 
           <a
-            href="/Toyin_Oni_Resume.pdf"
-            download="Toyin_Oni_Resume.pdf"
+            href="/Sheriffdeen_Oni_Resume.pdf"
+            download="Sheriffdeen_Oni_Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 text-sm font-semibold text-white rounded-xl bg-gradient-to-r from-accent to-[#7a4fdc] hover:opacity-90 transition-all duration-300 shadow-glow flex items-center gap-2"
@@ -133,8 +133,8 @@ const Navbar = () => {
             </ul>
 
             <a
-              href="/Toyin_Oni_Resume.pdf"
-              download="Toyin_Oni_Resume.pdf"
+              href="/Sheriffdeen_Oni_Resume.pdf"
+              download="Sheriffdeen_Oni_Resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full text-center px-4 py-2.5 text-sm font-semibold text-white rounded-xl bg-gradient-to-r from-accent to-[#7a4fdc] shadow-glow mt-2"
