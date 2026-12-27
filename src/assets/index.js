@@ -39,8 +39,9 @@ import tachpaeEvents from "./tachpaeEvents.png";
 import tachpaeRide from "./tachpaeRide.jpg";
 import pjtravels from "./pjtravels.jpg";
 import marketmate from "./marketmate.png";
-import vonladiApp from "./vonladiApp.png";
-import vonladiNew from "./vonladiNew.jpg";
+import marketmateFresh from "./marketmate-fresh.jpg";
+import marketmateSplitbuy from "./marketmate-splitbuy.jpg";
+import marketmateTracking from "./marketmate-tracking.jpg";
 import ambleverse from "./ambleverse.png";
 import ambleverseNew from "./ambleverseNew.jpg";
 import tega from "./tega.jpg";
@@ -86,8 +87,9 @@ export {
   pjtravels,
   cwt,
   marketmate,
-  vonladiApp,
-  vonladiNew,
+  marketmateFresh,
+  marketmateSplitbuy,
+  marketmateTracking,
   ambleverse,
   ambleverseNew,
   tega,

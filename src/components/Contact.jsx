@@ -1,205 +1,369 @@
 import React, { useRef, useState } from "react";
-import { motion } from "framer-motion";
 import emailjs from "@emailjs/browser";
-
-import { styles } from "../styles";
-import { EarthCanvas } from "./canvas";
-import { SectionWrapper } from "../hoc";
-import { slideIn } from "../utils/motion";
+import { profile } from "../constants";
 
 const Contact = () => {
-  const formRef = useRef();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const nameRef = useRef(null);
+  const emailRef = useRef(null);
+  const messageRef = useRef(null);
 
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState(null); // { type: "success" | "info" | "error", text: string }
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e) => {
-    const { target } = e;
-    const { name, value } = target;
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
 
-    setForm({
-      ...form,
-      [name]: value,
-    });
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const nextErrors = {};
+    if (!form.name.trim()) nextErrors.name = "Enter your name.";
+    if (!form.email.trim()) {
+      nextErrors.email = "Enter your email address.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      nextErrors.email = "Enter a valid email address (for example, name@company.com).";
+    }
+    if (!form.message.trim()) nextErrors.message = "Share a brief note about your role or project.";
 
-    if (!form.name || !form.email || !form.message) {
-      alert("Please fill in all fields before sending.");
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      if (nextErrors.name) nameRef.current?.focus();
+      else if (nextErrors.email) emailRef.current?.focus();
+      else if (nextErrors.message) messageRef.current?.focus();
       return;
     }
 
     setLoading(true);
+    setStatus(null);
 
     emailjs
       .send(
         import.meta.env.VITE_APP_EMAILJS_SERVICE_ID || "service_default",
         import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID || "template_default",
         {
-          from_name: form.name,
+          from_name: form.name.trim(),
           to_name: "Toyin",
-          from_email: form.email,
-          to_email: "sheriffdeenoluwatoyinoni@gmail.com",
-          message: form.message,
+          from_email: form.email.trim(),
+          to_email: profile.email,
+          message: form.message.trim(),
         },
         import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY || "public_key_default"
       )
       .then(
         () => {
           setLoading(false);
-          alert("Thank you! Your message has been sent. I will get back to you shortly.");
-
-          setForm({
-            name: "",
-            email: "",
-            message: "",
+          setStatus({
+            type: "success",
+            text: "Message sent. I will get back to you shortly.",
           });
+          setForm({ name: "", email: "", message: "" });
         },
         (error) => {
           setLoading(false);
           console.error(error);
-          alert("Message sent! (Note: Configure EmailJS environment variables for live delivery).");
-          setForm({
-            name: "",
-            email: "",
-            message: "",
+          setStatus({
+            type: "info",
+            text: `Direct form relay is not configured in this environment. Email me directly at ${profile.email} or use WhatsApp on the left.`,
           });
         }
       );
   };
 
   return (
-    <div className="xl:mt-8 flex xl:flex-row flex-col-reverse gap-10 overflow-hidden">
-      {/* Contact Form Container */}
-      <motion.div
-        variants={slideIn("left", "tween", 0.2, 1)}
-        className="flex-[0.8] glass-card p-8 sm:p-10 rounded-3xl border border-white/10"
-      >
-        <p className={`${styles.sectionSubText} uppercase tracking-wider text-accent-cyan font-medium`}>
-          Get in touch
-        </p>
-        <h3 className={styles.sectionHeadText}>Contact.</h3>
-        <p className="text-secondary text-sm mt-2">
-          Have a project idea, mobile app requirement, or full-stack opportunity? Send me a message below or email me directly!
-        </p>
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="relative py-24 sm:py-28 border-t border-hairline"
+    >
+      <div className="max-w-editorial mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left: Direct Conversion Channels */}
+          <div className="lg:col-span-5">
+            <h2
+              id="contact-heading"
+              className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink text-balance"
+            >
+              Let’s Work Together
+            </h2>
+            <p className="mt-4 text-[15px] sm:text-base leading-relaxed text-ink-secondary max-w-[46ch]">
+              Open to senior full-stack, backend systems, and React Native roles
+              as well as architecture consulting. Reach out directly through any
+              channel below.
+            </p>
 
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className="mt-8 flex flex-col gap-6"
-        >
-          <label className="flex flex-col">
-            <span className="text-white font-medium mb-2 text-sm">Your Name</span>
-            <input
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="What's your full name?"
-              className="bg-white/5 py-3.5 px-5 placeholder:text-secondary/60 text-white rounded-xl outline-none border border-white/10 focus:border-accent transition-colors font-medium text-sm"
-              required
-            />
-          </label>
+            <div className="mt-8 space-y-3">
+              {/* Email + Copy */}
+              <div className="panel-surface rounded-lg p-4 flex items-center justify-between gap-3">
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="min-w-0 flex-1 group"
+                >
+                  <span className="font-mono text-[11px] text-ink-muted block">
+                    Email
+                  </span>
+                  <span className="text-sm font-medium text-ink group-hover:text-brass transition-colors duration-150 truncate block mt-0.5">
+                    {profile.email}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface-elevated text-xs font-medium text-ink hover:border-brass transition-colors duration-150 flex-shrink-0"
+                >
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <span className="sr-only" aria-live="polite">
+                {copied ? "Email address copied to clipboard." : ""}
+              </span>
 
-          <label className="flex flex-col">
-            <span className="text-white font-medium mb-2 text-sm">Your Email</span>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="What's your email address?"
-              className="bg-white/5 py-3.5 px-5 placeholder:text-secondary/60 text-white rounded-xl outline-none border border-white/10 focus:border-accent transition-colors font-medium text-sm"
-              required
-            />
-          </label>
+              {/* Phone & WhatsApp */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={`tel:${profile.phone}`}
+                  className="panel-surface rounded-lg p-4 hover:border-hairline-strong transition-colors duration-150 block"
+                >
+                  <span className="font-mono text-[11px] text-ink-muted block">
+                    Phone
+                  </span>
+                  <span className="text-sm font-medium text-ink tabular-nums block mt-0.5">
+                    {profile.phone}
+                  </span>
+                </a>
 
-          <label className="flex flex-col">
-            <span className="text-white font-medium mb-2 text-sm">Your Message</span>
-            <textarea
-              rows={5}
-              name="message"
-              value={form.message}
-              onChange={handleChange}
-              placeholder="Tell me about your project or inquiry..."
-              className="bg-white/5 py-3.5 px-5 placeholder:text-secondary/60 text-white rounded-xl outline-none border border-white/10 focus:border-accent transition-colors font-medium text-sm resize-none"
-              required
-            />
-          </label>
+                <a
+                  href={profile.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="panel-surface rounded-lg p-4 hover:border-hairline-strong transition-colors duration-150 block"
+                >
+                  <span className="font-mono text-[11px] text-ink-muted block">
+                    WhatsApp
+                  </span>
+                  <span className="text-sm font-medium text-brass block mt-0.5">
+                    Message Directly
+                  </span>
+                </a>
+              </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-gradient-to-r from-accent to-[#7a4fdc] hover:opacity-90 py-3.5 px-8 rounded-xl outline-none w-fit text-white font-semibold shadow-glow transition-all duration-300 flex items-center gap-2 text-sm"
-          >
-            {loading ? (
-              <>
-                <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                <span>Sending...</span>
-              </>
-            ) : (
-              <>
-                <span>Send Message</span>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </>
-            )}
-          </button>
-        </form>
+              {/* GitHub & Resume */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={profile.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="panel-surface rounded-lg p-4 hover:border-hairline-strong transition-colors duration-150 block"
+                >
+                  <span className="font-mono text-[11px] text-ink-muted block">
+                    GitHub
+                  </span>
+                  <span
+                    translate="no"
+                    className="text-sm font-medium text-ink block mt-0.5"
+                  >
+                    github.com/toyin2022
+                  </span>
+                </a>
 
-        {/* Quick Contact Badges */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8 pt-6 border-t border-white/10">
-          <a
-            href="mailto:sheriffdeenoluwatoyinoni@gmail.com"
-            className="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-          >
-            <div className="w-9 h-9 rounded-lg bg-accent/20 flex items-center justify-center text-accent-cyan">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
+                <a
+                  href={profile.resumePath}
+                  download={profile.resumeFileName}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="panel-surface rounded-lg p-4 hover:border-hairline-strong transition-colors duration-150 block"
+                >
+                  <span className="font-mono text-[11px] text-ink-muted block">
+                    Resume PDF
+                  </span>
+                  <span className="text-sm font-medium text-ink block mt-0.5">
+                    Download CV
+                  </span>
+                </a>
+              </div>
             </div>
-            <div className="overflow-hidden">
-              <span className="text-[10px] text-secondary uppercase block font-semibold">Email Direct</span>
-              <span className="text-xs text-white truncate block">sheriffdeenoluwatoyinoni@gmail.com</span>
-            </div>
-          </a>
+          </div>
 
-          <a
-            href="tel:07062466189"
-            className="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-          >
-            <div className="w-9 h-9 rounded-lg bg-accent-emerald/20 flex items-center justify-center text-accent-emerald">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1.001 1.001 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-            </div>
-            <div>
-              <span className="text-[10px] text-secondary uppercase block font-semibold">Phone / Call</span>
-              <span className="text-xs text-white font-medium block">07062466189</span>
-            </div>
-          </a>
+          {/* Right: Structured Message Form */}
+          <div className="lg:col-span-7 panel-surface rounded-lg p-6 sm:p-8">
+            <h3 className="font-display text-xl font-semibold text-ink">
+              Send a Message
+            </h3>
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              Include your timeline, role details, or project scope.
+            </p>
+
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="mt-6 flex flex-col gap-5"
+            >
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block text-sm font-medium text-ink mb-2"
+                >
+                  Name
+                </label>
+                <input
+                  ref={nameRef}
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Jane Doe…"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? "contact-name-error" : undefined}
+                  className="w-full rounded-md bg-[#0A0B0D] border border-hairline px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-brass transition-colors duration-150"
+                />
+                {errors.name && (
+                  <p
+                    id="contact-name-error"
+                    className="mt-1.5 text-xs text-red-400"
+                  >
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="block text-sm font-medium text-ink mb-2"
+                >
+                  Email
+                </label>
+                <input
+                  ref={emailRef}
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  spellCheck={false}
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="jane@company.com…"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "contact-email-error" : undefined}
+                  className="w-full rounded-md bg-[#0A0B0D] border border-hairline px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-brass transition-colors duration-150"
+                />
+                {errors.email && (
+                  <p
+                    id="contact-email-error"
+                    className="mt-1.5 text-xs text-red-400"
+                  >
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block text-sm font-medium text-ink mb-2"
+                >
+                  Message
+                </label>
+                <textarea
+                  ref={messageRef}
+                  id="contact-message"
+                  rows={5}
+                  name="message"
+                  autoComplete="off"
+                  value={form.message}
+                  onChange={handleChange}
+                  placeholder="Tell me about the role, architecture challenge, or product you are building…"
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={
+                    errors.message ? "contact-message-error" : undefined
+                  }
+                  className="w-full rounded-md bg-[#0A0B0D] border border-hairline px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-brass transition-colors duration-150 resize-y"
+                />
+                {errors.message && (
+                  <p
+                    id="contact-message-error"
+                    className="mt-1.5 text-xs text-red-400"
+                  >
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              {status && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`rounded-md p-3.5 text-xs sm:text-sm border ${
+                    status.type === "success"
+                      ? "bg-status/10 border-status/40 text-ink"
+                      : "bg-surface-elevated border-brass/40 text-ink-secondary"
+                  }`}
+                >
+                  {status.text}
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-ink text-canvas font-semibold text-sm hover:bg-white disabled:opacity-60 transition-colors duration-150"
+                >
+                  {loading ? (
+                    <>
+                      <svg
+                        aria-hidden="true"
+                        className="animate-spin h-4 w-4 text-canvas"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        />
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                        />
+                      </svg>
+                      <span>Sending…</span>
+                    </>
+                  ) : (
+                    <span>Send Message</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </motion.div>
-
-      {/* 3D Earth Canvas */}
-      <motion.div
-        variants={slideIn("right", "tween", 0.2, 1)}
-        className="xl:flex-1 xl:h-auto md:h-[550px] h-[350px]"
-      >
-        <EarthCanvas />
-      </motion.div>
-    </div>
+      </div>
+    </section>
   );
 };
 
-export default SectionWrapper(Contact, "contact");
+export default Contact;

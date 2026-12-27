@@ -1,245 +1,441 @@
-import React, { useState } from "react";
-import Tilt from "react-tilt";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { useSearchParams } from "react-router-dom";
 import { projects } from "../constants";
-import { SectionWrapper } from "../hoc";
-import { styles } from "../styles";
-import { textVariant } from "../utils/motion";
+import { scrollWorldState } from "../scene/worldConfig";
 
-const categories = [
+const CATEGORIES = [
   "All",
-  "Backend & Systems",
   "Full Stack",
+  "Backend & Systems",
   "Mobile Apps",
   "SaaS & Microservices",
-  "Web Tools",
 ];
 
-const ProjectCard = ({ project, index }) => {
+const ExternalIcon = () => (
+  <svg
+    aria-hidden="true"
+    className="w-3.5 h-3.5 flex-shrink-0"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.75}
+      d="M7 17L17 7M9 7h8v8"
+    />
+  </svg>
+);
+
+const FeaturedCaseStudy = ({ project }) => {
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.35 }}
-      className="w-full flex"
-    >
-      <Tilt
-        options={{ max: 15, scale: 1.02, speed: 400 }}
-        className="w-full flex flex-col"
-      >
-        <div className="glass-card glass-card-hover rounded-3xl p-5 border border-white/10 flex flex-col justify-between h-full group relative overflow-hidden">
-          {/* Status Badge Ribbon if Upcoming Launch */}
-          {project.status && (
-            <div className="absolute top-3 right-3 z-10 bg-gradient-to-r from-accent-emerald to-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-lg border border-white/20 animate-pulse">
-              {project.status}
-            </div>
-          )}
-
-          {/* Card Media Header */}
-          <div className="relative w-full h-48 rounded-2xl overflow-hidden mb-4 bg-black/40 border border-white/5">
-            {project.is_backend_architecture ? (
-              /* Backend Architecture & Code Mockup Panel */
-              <div className="w-full h-full p-4 bg-[#0d1117] font-mono text-xs text-secondary flex flex-col justify-between select-none">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-green-500/80" />
-                  </div>
-                  <span className="text-[10px] text-accent-cyan font-semibold uppercase tracking-wider">
-                    REST API Microservices Engine
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 my-auto">
-                  {project.backendStats &&
-                    project.backendStats.map((stat, i) => (
-                      <div
-                        key={i}
-                        className="bg-white/5 p-2 rounded-lg border border-white/5 flex flex-col"
-                      >
-                        <span className="text-[10px] text-secondary">{stat.label}</span>
-                        <span className="text-sm font-bold text-accent-cyan">
-                          {stat.value}
-                        </span>
-                      </div>
-                    ))}
-                </div>
-
-                <div className="text-[11px] text-accent-emerald pt-1 flex items-center gap-1">
-                  <span className="text-white/40">POST</span> /api/v1/auth/verify-driver
-                  <span className="ml-auto text-[9px] bg-accent-emerald/20 text-accent-emerald px-1.5 py-0.5 rounded border border-accent-emerald/40">
-                    200 OK
-                  </span>
-                </div>
-              </div>
-            ) : (
-              /* Regular Project Image Screen */
-              <img
-                src={project.image}
-                alt={project.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-                onError={(e) => {
-                  e.target.style.display = "none";
-                }}
-              />
-            )}
-
-            {/* Category Tag Overlay */}
-            <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
-              <span className="text-[11px] font-medium text-white">
-                {project.category}
+    <article className="panel-surface rounded-lg overflow-hidden mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Left: Flagship Narrative + 4-System Architecture */}
+        <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-7">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5 mb-4">
+              <span className="font-mono text-[11px] text-brass px-2.5 py-1 rounded bg-surface-elevated border border-hairline">
+                Flagship Venture
               </span>
-            </div>
-          </div>
-
-          {/* Project Details */}
-          <div className="flex-1 flex flex-col justify-between">
-            <div>
-              {project.role && (
-                <span className="text-[11px] font-semibold text-accent-cyan bg-accent-cyan/10 px-2.5 py-1 rounded-md border border-accent-cyan/20 inline-block mb-2">
-                  {project.role}
+              {project.status && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-medium bg-[#0A0B0D] text-ink-secondary border border-hairline">
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-status"
+                  />
+                  <span>{project.status}</span>
                 </span>
               )}
-              <h3 className="text-white text-xl font-bold tracking-tight mb-2 group-hover:text-accent transition-colors">
-                {project.name}
-              </h3>
-              <p className="text-secondary text-sm leading-relaxed mb-4 line-clamp-3">
-                {project.description}
-              </p>
             </div>
 
-            <div>
-              {/* Technology Tags */}
-              <div className="flex flex-wrap gap-2 mb-4">
-                {project.tags &&
-                  project.tags.map((tag, idx) => (
-                    <span
-                      key={tag.name + idx}
-                      className={`text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 ${tag.color || "text-white"
-                        }`}
-                    >
-                      #{tag.name}
-                    </span>
-                  ))}
-              </div>
+            <p className="font-mono text-xs text-ink-muted">{project.role}</p>
+            <h3 className="mt-1.5 font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight text-balance">
+              {project.name}
+            </h3>
 
-              {/* Action Buttons */}
-              <div className="pt-3 border-t border-white/10 flex items-center flex-wrap gap-2 justify-between">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {project.play_store_link && (
-                    <a
-                      href={project.play_store_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-emerald-400 bg-emerald-500/20 hover:bg-emerald-500/30 px-3 py-1.5 rounded-lg border border-emerald-500/40 transition-all shadow-sm"
-                    >
-                      <svg className="w-3.5 h-3.5 fill-current text-emerald-400" viewBox="0 0 24 24">
-                        <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.425V3.239c0-.54.219-1.029.609-1.425zM15.206 13.414l2.671 2.671-12.87 7.355 10.199-10.026zm0-2.828L5.007.56 17.877 7.915l-2.671 2.671zM18.847 9.043l2.84 1.623c.7.4.7 1.054 0 1.454l-2.84 1.623-2.122-2.122 2.122-2.178z"/>
-                      </svg>
-                      <span>Google Play</span>
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </a>
-                  )}
-                  {project.doc_link && (
-                    <a
-                      href={project.doc_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-accent-cyan bg-accent-cyan/20 hover:bg-accent-cyan/40 px-3 py-1.5 rounded-lg border border-accent-cyan/40 transition-all"
-                    >
-                      <span>Swagger / API Docs </span>
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </a>
-                  )}
-                  {project.source_code_link && (
-                    <a
-                      href={project.source_code_link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-accent-cyan bg-accent/20 hover:bg-accent/40 px-3 py-1.5 rounded-lg border border-accent/40 transition-all"
-                    >
-                      <span>Live Site</span>
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </a>
-                  )}
-                  {project.is_private && !project.doc_link && !project.source_code_link && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-secondary/80 font-medium bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                      </svg>
-                      Private Enterprise Codebase
-                    </span>
-                  )}
-                </div>
+            <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-ink-secondary max-w-[64ch]">
+              {project.description}
+            </p>
+
+            {/* 4 Built Systems Breakdown */}
+            {project.systems?.length > 0 && (
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {project.systems.map((sys) => (
+                  <div
+                    key={sys.label}
+                    className="rounded-md bg-[#0A0B0D]/80 border border-hairline p-4"
+                  >
+                    <h4 className="font-display text-sm font-semibold text-ink">
+                      {sys.label}
+                    </h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                      {sys.detail}
+                    </p>
+                  </div>
+                ))}
               </div>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-4 pt-5 border-t border-hairline">
+            <div className="flex flex-wrap gap-1.5">
+              {project.tags.map((tag) => (
+                <span
+                  key={tag.name}
+                  translate="no"
+                  className="font-mono text-[11px] text-ink-secondary px-2 py-0.5 rounded bg-surface-elevated border border-hairline"
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {project.source_code_link && (
+                <a
+                  href={project.source_code_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-ink text-canvas text-xs font-semibold hover:bg-white transition-colors duration-150"
+                >
+                  <span>Live Website</span>
+                  <ExternalIcon />
+                </a>
+              )}
+
+              {project.play_store_link && (
+                <a
+                  href={project.play_store_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-hairline-strong bg-surface-elevated text-ink text-xs font-medium hover:border-brass transition-colors duration-150"
+                >
+                  <span>Google Play</span>
+                  <ExternalIcon />
+                </a>
+              )}
+
+              {project.app_store_link ? (
+                <a
+                  href={project.app_store_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-hairline-strong bg-surface-elevated text-ink text-xs font-medium hover:border-brass transition-colors duration-150"
+                >
+                  <span>Apple App Store</span>
+                  <ExternalIcon />
+                </a>
+              ) : (
+                project.app_store_badge && (
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-hairline bg-[#0A0B0D] text-ink-secondary text-xs font-mono">
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 rounded-full bg-status"
+                    />
+                    <span>{project.app_store_badge}</span>
+                  </span>
+                )
+              )}
+
+              {project.doc_link && (
+                <a
+                  href={project.doc_link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-hairline-strong bg-surface-elevated text-ink text-xs font-medium hover:border-brass transition-colors duration-150"
+                >
+                  <span>API Docs</span>
+                  <ExternalIcon />
+                </a>
+              )}
             </div>
           </div>
         </div>
-      </Tilt>
-    </motion.div>
+
+        {/* Right: Authentic Mobile Product Screens */}
+        <div className="lg:col-span-5 bg-[#0C0E12] border-t lg:border-t-0 lg:border-l border-hairline p-6 sm:p-8 flex flex-col justify-center">
+          <div className="grid grid-cols-3 gap-3 items-center">
+            {project.gallery?.map((shot, idx) => (
+              <div
+                key={shot.alt}
+                className={`rounded-md overflow-hidden border border-hairline bg-[#0A0B0D] ${
+                  idx === 1 ? "scale-[1.03] border-hairline-strong" : ""
+                }`}
+              >
+                <img
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={360}
+                  height={640}
+                  loading="lazy"
+                  className="w-full h-auto object-cover block"
+                />
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 font-mono text-[11px] text-ink-muted text-center">
+            Verified Markets · Split-Buy &amp; Negotiation · Live Rider Handover
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+};
+
+const ProjectCard = ({ project }) => {
+  const isLive = project.status?.toLowerCase().includes("live");
+
+  return (
+    <article className="panel-surface rounded-lg overflow-hidden flex flex-col justify-between hover:border-hairline-strong transition-colors duration-200">
+      <div>
+        {/* Framed Thumbnail (unobstructed — tags live cleanly in the card body below) */}
+        <div className="relative aspect-[16/10] w-full bg-[#0C0E12] border-b border-hairline overflow-hidden">
+          <img
+            src={project.image}
+            alt={project.name}
+            width={640}
+            height={400}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+        </div>
+
+        {/* Content */}
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#0A0B0D] text-ink border border-hairline-strong">
+              {project.category}
+            </span>
+            {project.status && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#0A0B0D] text-ink-secondary border border-hairline">
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isLive ? "bg-status" : "bg-brass"
+                  }`}
+                />
+                <span>{project.status}</span>
+              </span>
+            )}
+          </div>
+
+          {project.role && (
+            <p className="font-mono text-xs text-brass mb-1.5">{project.role}</p>
+          )}
+          <h3 className="font-display text-xl font-semibold text-ink tracking-tight leading-snug">
+            {project.name}
+          </h3>
+
+          {project.architecture && (
+            <p className="mt-2.5 font-mono text-[11px] text-ink-muted leading-relaxed">
+              {project.architecture}
+            </p>
+          )}
+
+          <p className="mt-3 text-sm leading-relaxed text-ink-secondary line-clamp-4">
+            {project.description}
+          </p>
+        </div>
+      </div>
+
+      {/* Footer: Stack & Links */}
+      <div className="px-6 pb-6 pt-0 flex flex-col gap-4">
+        {project.tags?.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {project.tags.map((tag) => (
+              <span
+                key={tag.name}
+                translate="no"
+                className="font-mono text-[11px] text-ink-secondary px-2 py-0.5 rounded bg-surface-elevated border border-hairline"
+              >
+                {tag.name}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="pt-4 border-t border-hairline flex flex-wrap items-center gap-2.5">
+          {project.source_code_link && (
+            <a
+              href={project.source_code_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-ink text-canvas text-xs font-semibold hover:bg-white transition-colors duration-150"
+            >
+              <span>Live Site</span>
+              <ExternalIcon />
+            </a>
+          )}
+
+          {project.play_store_link && (
+            <a
+              href={project.play_store_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-ink text-canvas text-xs font-semibold hover:bg-white transition-colors duration-150"
+            >
+              <span>Google Play</span>
+              <ExternalIcon />
+            </a>
+          )}
+
+          {project.doc_link && (
+            <a
+              href={project.doc_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-hairline-strong bg-surface-elevated text-ink text-xs font-medium hover:border-brass transition-colors duration-150"
+            >
+              <span>API Docs</span>
+              <ExternalIcon />
+            </a>
+          )}
+
+          {project.is_private &&
+            !project.doc_link &&
+            !project.source_code_link &&
+            !project.play_store_link && (
+              <span className="text-xs text-ink-muted font-mono">
+                Private Enterprise Codebase
+              </span>
+            )}
+        </div>
+      </div>
+    </article>
   );
 };
 
 const Works = () => {
-  const [activeTab, setActiveTab] = useState("All");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawCategory = searchParams.get("category") || "All";
+  const activeTab = CATEGORIES.includes(rawCategory) ? rawCategory : "All";
 
   const filteredProjects =
     activeTab === "All"
       ? projects
-      : projects.filter((p) => p.category === activeTab);
+      : projects.filter(
+          (p) =>
+            p.category === activeTab ||
+            (Array.isArray(p.categories) && p.categories.includes(activeTab))
+        );
+
+  const featuredProject = filteredProjects.find((p) => p.featured);
+  const standardProjects = filteredProjects.filter((p) => !p.featured);
+
+  const handleSelectCategory = (cat) => {
+    const next = new URLSearchParams(searchParams);
+    if (cat === "All") {
+      next.delete("category");
+    } else {
+      next.set("category", cat);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleContactJump = (e) => {
+    const el = document.getElementById("contact");
+    if (!el) return;
+    if (scrollWorldState.lenis && !scrollWorldState.reducedMotion) {
+      e.preventDefault();
+      scrollWorldState.lenis.scrollTo(el, { offset: -72 });
+      window.history.replaceState(null, "", "#contact");
+    }
+  };
 
   return (
-    <>
-      <motion.div variants={textVariant()} className="text-center flex flex-col items-center">
-        <p className={`${styles.sectionSubText} uppercase tracking-wider text-accent-cyan font-medium`}>
-          My Work Showcase
-        </p>
-        <h2 className={styles.sectionHeadText}>Featured Projects.</h2>
-        <p className="mt-3 text-secondary text-[16px] max-w-2xl text-center">
-          Real-world software engineering projects covering backend microservices, high-concurrency systems, mobile apps, and full-stack SaaS platforms.
-        </p>
-      </motion.div>
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="relative py-24 sm:py-28 border-t border-hairline"
+    >
+      <div className="max-w-editorial mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h2
+              id="projects-heading"
+              className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink text-balance"
+            >
+              Selected Projects
+            </h2>
+            <p className="mt-4 text-[15px] sm:text-base leading-relaxed text-ink-secondary max-w-[60ch]">
+              Production systems spanning end-to-end commerce ecosystems,
+              backend microservices, live mobile apps, and enterprise web
+              platforms.
+            </p>
+          </div>
 
-      {/* Filter Tabs */}
-      <div className="mt-10 flex flex-wrap justify-center items-center gap-2.5">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveTab(cat)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${activeTab === cat
-                ? "bg-gradient-to-r from-accent to-[#7a4fdc] text-white shadow-glow"
-                : "bg-white/5 hover:bg-white/10 border border-white/10 text-secondary hover:text-white"
-              }`}
+          <p className="font-mono text-xs text-ink-muted tabular-nums">
+            Showing {filteredProjects.length} of {projects.length} projects
+          </p>
+        </div>
+
+        {/* Category Filter */}
+        <div
+          role="group"
+          aria-label="Filter projects by category"
+          className="mt-8 flex flex-wrap gap-2"
+        >
+          {CATEGORIES.map((cat) => {
+            const isActive = activeTab === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => handleSelectCategory(cat)}
+                className={`px-3.5 py-2 rounded-md text-xs sm:text-[13px] font-medium border transition-colors duration-150 ${
+                  isActive
+                    ? "bg-ink text-canvas border-ink"
+                    : "bg-surface/85 text-ink-secondary border-hairline hover:text-ink hover:border-hairline-strong"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Flagship Case Study */}
+        <div className="mt-10">
+          {featuredProject && <FeaturedCaseStudy project={featuredProject} />}
+
+          {/* Standard Projects Grid */}
+          {standardProjects.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {standardProjects.map((project) => (
+                <ProjectCard key={project.name} project={project} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Post-Projects Conversion Bar */}
+        <div className="mt-12 panel-surface rounded-lg p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-display text-lg font-semibold text-ink">
+              Hiring for backend architecture, mobile, or full-stack leadership?
+            </p>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Open to senior engineering leadership, system design consulting,
+              and high-impact product builds.
+            </p>
+          </div>
+          <a
+            href="#contact"
+            onClick={handleContactJump}
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-ink text-canvas text-sm font-semibold hover:bg-white transition-colors duration-150 flex-shrink-0"
           >
-            {cat}
-          </button>
-        ))}
+            Start a Conversation
+          </a>
+        </div>
       </div>
-
-      {/* Projects Grid */}
-      <motion.div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <AnimatePresence>
-          {filteredProjects.map((project, idx) => (
-            <ProjectCard
-              key={project.name + idx}
-              project={project}
-              index={idx}
-            />
-          ))}
-        </AnimatePresence>
-      </motion.div>
-    </>
+    </section>
   );
 };
 
-export default SectionWrapper(Works, "projects");
+export default Works;

@@ -1,73 +1,74 @@
 import React from "react";
-import Tilt from "react-tilt";
-import { motion } from "framer-motion";
-
-import { styles } from "../styles";
-import { services } from "../constants";
-import { SectionWrapper } from "../hoc";
-import { fadeIn, textVariant } from "../utils/motion";
-
-const ServiceCard = ({ index, title, icon, description }) => (
-  <Tilt className="xs:w-[260px] w-full">
-    <motion.div
-      variants={fadeIn("right", "spring", index * 0.25, 0.75)}
-      className="w-full p-[1px] rounded-[24px] bg-gradient-to-b from-white/15 via-white/5 to-transparent shadow-xl"
-    >
-      <div
-        options={{
-          max: 25,
-          scale: 1.02,
-          speed: 400,
-        }}
-        className="glass-card glass-card-hover rounded-[24px] py-8 px-6 min-h-[290px] flex flex-col justify-between items-center text-center group"
-      >
-        <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center p-3 group-hover:scale-110 transition-transform duration-300 shadow-glow">
-          <img
-            src={icon}
-            alt={title}
-            className="w-10 h-10 object-contain"
-          />
-        </div>
-
-        <div className="my-4">
-          <h3 className="text-white text-[20px] font-bold tracking-tight mb-2 group-hover:text-accent-cyan transition-colors">
-            {title}
-          </h3>
-          <p className="text-secondary text-[13px] leading-relaxed">
-            {description}
-          </p>
-        </div>
-
-        <div className="w-12 h-1 rounded-full bg-accent/40 group-hover:w-20 group-hover:bg-accent-cyan transition-all duration-300" />
-      </div>
-    </motion.div>
-  </Tilt>
-);
+import { profile, services } from "../constants";
 
 const About = () => {
   return (
-    <>
-      <motion.div variants={textVariant()}>
-        <p className={`${styles.sectionSubText} uppercase tracking-wider text-accent-cyan font-medium`}>
-          Introduction
-        </p>
-        <h2 className={styles.sectionHeadText}>Overview.</h2>
-      </motion.div>
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="relative py-24 sm:py-28 border-t border-hairline"
+    >
+      <div className="max-w-editorial mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Editorial left column */}
+          <div className="lg:col-span-5">
+            <h2
+              id="about-heading"
+              className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink text-balance"
+            >
+              Full-Stack Craft &amp; Systems Architecture
+            </h2>
+            <p className="mt-5 text-[15px] sm:text-base leading-[1.75] text-ink-secondary max-w-[54ch] text-pretty">
+              {profile.overview}
+            </p>
+            <div className="mt-7 pt-6 border-t border-hairline flex flex-wrap gap-x-8 gap-y-3 text-xs font-mono text-ink-muted">
+              <span>API Design &amp; RBAC</span>
+              <span>Microservices &amp; Queues</span>
+              <span>Web &amp; Mobile Delivery</span>
+            </div>
+          </div>
 
-      <motion.p
-        variants={fadeIn("", "", 0.1, 1)}
-        className="mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]"
-      >
-        I am a versatile <span className="text-white font-semibold">Full Stack & Mobile Engineer</span> with 5+ years of experience delivering robust web platforms, cross-platform mobile apps, and scalable RESTful backends. My core expertise spans <span className="text-accent-cyan font-medium">React</span>, <span className="text-accent-cyan font-medium">React Native</span>, <span className="text-accent-cyan font-medium">Node.js</span>, <span className="text-accent-cyan font-medium">TypeScript</span>, and database architectures (<span className="text-white font-medium">MongoDB, PostgreSQL</span>). I am passionate about clean code, high performance, and transforming ambitious product ideas into exceptional digital experiences.
-      </motion.p>
+          {/* 2x2 Architectural Grid */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 border border-hairline bg-[#111317]/88">
+            {services.map((service, idx) => (
+              <article
+                key={service.title}
+                className={`p-6 sm:p-7 flex flex-col justify-between gap-5 ${
+                  idx % 2 === 1 ? "sm:border-l border-hairline" : ""
+                } ${idx >= 2 ? "border-t border-hairline" : ""} ${
+                  idx === 1 ? "border-t sm:border-t-0 border-hairline" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] text-brass">
+                    {service.layer}
+                  </span>
+                  <img
+                    src={service.icon}
+                    alt=""
+                    aria-hidden="true"
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    className="w-6 h-6 object-contain opacity-75 grayscale"
+                  />
+                </div>
 
-      <div className="mt-14 flex flex-wrap justify-center gap-7">
-        {services.map((service, index) => (
-          <ServiceCard key={service.title} index={index} {...service} />
-        ))}
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-ink tracking-tight">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                    {service.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
-    </>
+    </section>
   );
 };
 
-export default SectionWrapper(About, "about");
+export default About;

@@ -1,74 +1,76 @@
 import React from "react";
-import Tilt from "react-tilt";
-import { motion } from "framer-motion";
-import { skills } from "../constants";
-import { SectionWrapper } from "../hoc";
-import { styles } from "../styles";
-import { textVariant, fadeIn } from "../utils/motion";
+import { capabilities } from "../constants";
 
 const Skills = () => {
   return (
-    <>
-      <motion.div variants={textVariant()} className="text-center flex flex-col items-center">
-        <p className={`${styles.sectionSubText} uppercase tracking-wider text-accent-cyan font-medium`}>
-          Technical Proficiency
-        </p>
-        <h2 className={styles.sectionHeadText}>Skills & Technologies.</h2>
-        <p className="mt-3 text-secondary text-[16px] max-w-2xl text-center">
-          Core technologies and frameworks I leverage daily to engineer high-quality web applications, mobile apps, and backend services.
-        </p>
-      </motion.div>
-
-      <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-        {skills.map((category, index) => (
-          <motion.div
-            key={`skill-cat-${index}`}
-            variants={fadeIn("up", "spring", index * 0.2, 0.75)}
-            className="w-full"
+    <section
+      id="skills"
+      aria-labelledby="skills-heading"
+      className="relative py-24 sm:py-28 border-t border-hairline"
+    >
+      <div className="max-w-editorial mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="max-w-2xl">
+          <h2
+            id="skills-heading"
+            className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink text-balance"
           >
-            <Tilt options={{ max: 12, scale: 1.01, speed: 400 }} className="w-full h-full">
-              <div className="glass-card glass-card-hover rounded-3xl border border-white/10 p-6 sm:p-8 h-full flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
-                    <div className="w-3 h-3 rounded-full bg-gradient-to-r from-accent to-accent-cyan" />
-                    <h3 className="text-xl sm:text-2xl font-bold text-white tracking-wide">
-                      {category.title}
-                    </h3>
-                  </div>
+            System Design &amp; Engineering Practice
+          </h2>
+          <p className="mt-4 text-[15px] sm:text-base leading-relaxed text-ink-secondary max-w-[62ch]">
+            How I approach software architecture, production reliability, and
+            end-to-end delivery—pairing the right tools to the problem rather
+            than chasing checklists.
+          </p>
+        </div>
 
-                  <div className="flex flex-wrap gap-3">
-                    {category.skills.map((item, idx) => (
-                      <div
-                        key={`skill-item-${idx}`}
-                        className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 hover:bg-white/10 hover:border-accent/40 hover:scale-105 transition-all duration-200 shadow-sm group"
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-6 w-6 object-contain group-hover:rotate-6 transition-transform"
-                          onError={(e) => {
-                            e.target.style.display = "none";
-                          }}
-                        />
-                        <span className="text-white text-sm font-medium whitespace-nowrap">
-                          {item.name}
-                        </span>
-                        {item.level && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/20 text-accent-cyan font-semibold border border-accent/30">
-                            {item.level}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {capabilities.map((cap) => (
+            <article
+              key={cap.title}
+              className="panel-surface rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-6"
+            >
+              <div>
+                <p className="font-mono text-xs text-brass">{cap.domain}</p>
+                <h3 className="mt-2 font-display text-xl font-semibold text-ink tracking-tight">
+                  {cap.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                  {cap.summary}
+                </p>
+
+                <ul className="mt-5 space-y-2.5 border-t border-hairline pt-5">
+                  {cap.practices.map((practice) => (
+                    <li
+                      key={practice}
+                      className="text-sm leading-relaxed text-ink flex items-start gap-3"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 w-1.5 h-1.5 rounded-full bg-brass flex-shrink-0"
+                      />
+                      <span>{practice}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </Tilt>
-          </motion.div>
-        ))}
+
+              <div className="pt-4 border-t border-hairline flex flex-wrap gap-1.5">
+                {cap.stack.map((tool) => (
+                  <span
+                    key={tool}
+                    translate="no"
+                    className="font-mono text-[11px] text-ink-secondary px-2.5 py-1 rounded bg-surface-elevated border border-hairline"
+                  >
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
-    </>
+    </section>
   );
 };
 
-export default SectionWrapper(Skills, "skills");
+export default Skills;

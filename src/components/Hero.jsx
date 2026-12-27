@@ -1,109 +1,136 @@
-import { motion } from "framer-motion";
-import { styles } from "../styles";
+import React, { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { profile } from "../constants";
+import { scrollWorldState } from "../scene/worldConfig";
 
 const Hero = () => {
-  const stats = [
-    { label: "Years Experience", value: "5+" },
-    { label: "Live Web & Mobile Apps", value: "5+" },
-    { label: "Production Backends", value: "10+" },
-    { label: "Client Satisfaction", value: "100%" },
-  ];
+  const heroRef = useRef(null);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from("[data-hero-reveal]", {
+        y: 18,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+    },
+    { scope: heroRef }
+  );
+
+  const scrollToSection = (e, id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (scrollWorldState.lenis && !scrollWorldState.reducedMotion) {
+      e.preventDefault();
+      scrollWorldState.lenis.scrollTo(el, { offset: -72 });
+      window.history.replaceState(null, "", `#${id}`);
+    }
+  };
 
   return (
-    <section className="relative w-full min-h-screen mx-auto flex flex-col justify-between pt-28 pb-12 overflow-hidden">
-      {/* Background Glow Orbs */}
-      <div className="absolute top-20 left-10 w-72 h-72 bg-accent/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-20 right-10 w-80 h-80 bg-accent-cyan/15 rounded-full blur-3xl pointer-events-none" />
+    <section
+      id="hero"
+      ref={heroRef}
+      className="relative min-h-[100dvh] flex flex-col justify-between pt-28 pb-10 sm:pt-32 sm:pb-12"
+    >
+      <div className="max-w-editorial mx-auto w-full px-5 sm:px-8 lg:px-12 my-auto">
+        <div className="max-w-2xl">
+          <h1
+            data-hero-reveal
+            className="font-display text-4xl sm:text-5xl lg:text-[64px] font-semibold tracking-[-0.03em] leading-[1.06] text-ink text-balance"
+          >
+            {profile.name}
+          </h1>
 
-      <div
-        className={`${styles.paddingX} max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12 z-10 w-full flex-1 my-auto`}
-      >
-        <div className="flex flex-row items-start gap-6 max-w-3xl">
-          <div className="flex flex-col justify-center items-center mt-3">
-            <div className="w-5 h-5 rounded-full bg-accent shadow-glow" />
-            <div className="w-1 sm:h-96 h-60 bg-gradient-to-b from-accent via-accent-cyan to-transparent rounded-full" />
-          </div>
+          <p
+            data-hero-reveal
+            className="mt-3 font-display text-xl sm:text-2xl lg:text-[26px] font-medium text-brass tracking-[-0.015em]"
+          >
+            {profile.role}
+          </p>
 
-          <div className="flex flex-col justify-center gap-6">
-            {/* Status Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm font-medium text-accent-cyan w-fit backdrop-blur-md">
-              <span>Active</span>
-            </div>
+          <p
+            data-hero-reveal
+            className="mt-6 text-base sm:text-[17px] leading-[1.7] text-ink-secondary max-w-[60ch] text-pretty"
+          >
+            {profile.summary}
+          </p>
 
-            <h1 className={`${styles.heroHeadText} text-white tracking-tight`}>
-              Hi, I'm{" "}
-              <span className="bg-gradient-to-r from-accent via-accent-cyan to-accent-emerald bg-clip-text text-transparent">
-                Toyin
-              </span>
-            </h1>
-
-            <p className={`${styles.heroSubText} text-secondary leading-relaxed max-w-2xl`}>
-              Experienced <span className="text-white font-semibold">Backend & Full-Stack Systems Engineer</span> with <span className="text-accent-cyan font-semibold">5+ years</span> of expertise architecting high-throughput <span className="text-accent-cyan font-medium">Node.js / Express</span> RESTful microservices, <span className="text-accent-cyan font-medium">MongoDB / PostgreSQL</span> data architectures, and cross-platform <span className="text-white font-medium">React & React Native</span> applications.
-            </p>
-
-            {/* Single Download CV Button */}
-            <div className="pt-2">
-              <a
-                href="/Sheriffdeen_Oni_Resume.pdf"
-                download="Sheriffdeen_Oni_Resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-accent via-[#7a4fdc] to-accent-cyan text-white font-bold text-base rounded-2xl shadow-glow hover:shadow-glow-cyan hover:scale-105 transition-all duration-300 transform group"
-              >
-                <span>Download CV</span>
-                <svg
-                  className="w-5 h-5 group-hover:translate-y-0.5 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2.5}
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-4 w-full lg:w-auto">
-          {stats.map((stat, idx) => (
-            <div
-              key={idx}
-              className="glass-card glass-card-hover p-6 rounded-2xl border border-white/10 flex flex-col items-center justify-center text-center min-w-[140px] sm:min-w-[160px]"
+          {/* Primary Actions */}
+          <div
+            data-hero-reveal
+            className="mt-9 flex flex-wrap items-center gap-3.5"
+          >
+            <a
+              href="#projects"
+              onClick={(e) => scrollToSection(e, "projects")}
+              className="inline-flex items-center justify-center px-6 py-3 rounded-md bg-ink text-canvas font-semibold text-sm hover:bg-white transition-colors duration-150"
             >
-              <span className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-accent via-accent-cyan to-white bg-clip-text text-transparent">
-                {stat.value}
-              </span>
-              <span className="text-xs sm:text-sm text-secondary font-medium mt-1">
-                {stat.label}
-              </span>
-            </div>
-          ))}
+              View Selected Work
+            </a>
+
+            <a
+              href={profile.resumePath}
+              download={profile.resumeFileName}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md border border-hairline-strong bg-surface/85 text-ink font-medium text-sm hover:border-brass hover:bg-surface-elevated transition-colors duration-150"
+            >
+              <span>Download Resume</span>
+              <svg
+                aria-hidden="true"
+                className="w-4 h-4 text-ink-secondary"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.75}
+                  d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"
+                />
+              </svg>
+            </a>
+
+            <a
+              href="#contact"
+              onClick={(e) => scrollToSection(e, "contact")}
+              className="inline-flex items-center justify-center px-4 py-3 rounded-md text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150"
+            >
+              Contact Me
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Scroll Down Button */}
-      <div className="w-full flex justify-center items-center z-10 pt-6">
-        <a href="#about" className="group">
-          <div className="w-[32px] h-[56px] rounded-3xl border-2 border-secondary/60 group-hover:border-accent flex justify-center items-start p-1.5 transition-colors">
-            <motion.div
-              animate={{
-                y: [0, 20, 0],
-              }}
-              transition={{
-                duration: 1.8,
-                repeat: Infinity,
-                repeatType: "loop",
-              }}
-              className="w-2.5 h-2.5 rounded-full bg-accent mb-1 shadow-glow"
-            />
-          </div>
-        </a>
+      {/* Grounded Focus Strip (replaces vanity stat counters) */}
+      <div className="max-w-editorial mx-auto w-full px-5 sm:px-8 lg:px-12 mt-14">
+        <div
+          data-hero-reveal
+          className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-hairline bg-[#0A0B0D]/75"
+        >
+          {profile.highlights.map((item, idx) => (
+            <div
+              key={item.label}
+              className={`py-4 px-4 sm:px-6 ${
+                idx > 0 ? "border-t md:border-t-0 md:border-l border-hairline" : ""
+              }`}
+            >
+              <p className="font-mono text-[11px] text-ink-muted">
+                {item.label}
+              </p>
+              <p className="mt-1 text-sm font-medium text-ink">
+                {item.value}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

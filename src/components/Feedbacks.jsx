@@ -1,73 +1,64 @@
 import React from "react";
-import { motion } from "framer-motion";
-
-import { styles } from "../styles";
-import { SectionWrapper } from "../hoc";
-import { fadeIn, textVariant } from "../utils/motion";
 import { testimonials } from "../constants";
-
-const FeedbackCard = ({
-  index,
-  testimonial,
-  name,
-  designation,
-  company,
-  image,
-}) => (
-  <motion.div
-    variants={fadeIn("up", "spring", index * 0.25, 0.75)}
-    className="glass-card glass-card-hover p-8 rounded-3xl sm:w-[340px] w-full flex flex-col justify-between border border-white/10"
-  >
-    <div>
-      <span className="text-accent text-5xl font-serif leading-none opacity-80 select-none block mb-2">
-        “
-      </span>
-      <p className="text-white tracking-wide text-[15px] leading-relaxed italic">
-        {testimonial}
-      </p>
-    </div>
-
-    <div className="mt-8 pt-4 border-t border-white/10 flex justify-between items-center gap-4">
-      <div className="flex-1 flex flex-col">
-        <p className="text-white font-bold text-[15px] flex items-center gap-1">
-          <span className="text-accent-cyan">@</span> {name}
-        </p>
-        <p className="mt-0.5 text-secondary text-[12px]">
-          {designation} &bull; <span className="text-white/80">{company}</span>
-        </p>
-      </div>
-
-      <div className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-accent to-accent-cyan flex-shrink-0">
-        <img
-          src={image}
-          alt={`feedback_by-${name}`}
-          className="w-full h-full rounded-full object-cover"
-          onError={(e) => {
-            e.target.style.display = "none";
-          }}
-        />
-      </div>
-    </div>
-  </motion.div>
-);
 
 const Feedbacks = () => {
   return (
-    <div className="mt-12 glass-card rounded-[32px] p-8 sm:p-12 border border-white/10 overflow-hidden">
-      <motion.div variants={textVariant()} className="mb-10">
-        <p className={`${styles.sectionSubText} uppercase tracking-wider text-accent-cyan font-medium`}>
-          What clients & team members say
-        </p>
-        <h2 className={styles.sectionHeadText}>Testimonials.</h2>
-      </motion.div>
+    <section
+      id="testimonials"
+      aria-labelledby="testimonials-heading"
+      className="relative py-24 sm:py-28 border-t border-hairline"
+    >
+      <div className="max-w-editorial mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="max-w-2xl">
+          <h2
+            id="testimonials-heading"
+            className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink text-balance"
+          >
+            Endorsements
+          </h2>
+          <p className="mt-4 text-[15px] sm:text-base leading-relaxed text-ink-secondary max-w-[56ch]">
+            Feedback from engineering leads and founders I have built production
+            systems with.
+          </p>
+        </div>
 
-      <div className="flex flex-wrap justify-center gap-7">
-        {testimonials.map((testimonial, index) => (
-          <FeedbackCard key={testimonial.name} index={index} {...testimonial} />
-        ))}
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {testimonials.map((item) => (
+            <figure
+              key={item.name}
+              className="panel-surface rounded-lg p-6 sm:p-7 flex flex-col justify-between gap-6"
+            >
+              <blockquote className="text-[15px] leading-[1.7] text-ink">
+                “{item.testimonial}”
+              </blockquote>
+
+              <figcaption className="pt-5 border-t border-hairline flex items-center gap-3.5">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  className="w-10 h-10 rounded-full object-cover border border-hairline-strong flex-shrink-0"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink truncate">
+                    {item.name}
+                  </p>
+                  <p className="text-xs text-ink-secondary truncate">
+                    {item.designation}, {item.company}
+                  </p>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
-export default SectionWrapper(Feedbacks, "testimonials");
+export default Feedbacks;
